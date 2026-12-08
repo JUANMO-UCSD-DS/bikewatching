@@ -2,44 +2,46 @@
 
 [Explore the live map](https://juanmo-ucsd-ds.github.io/bikewatching/)
 
-Bikewatching is an interactive map of Bluebikes activity in Boston and Cambridge. It combines March 2024 trip records with local bike-network data so you can explore which stations are busiest and how the balance of arrivals and departures changes throughout the day.
+Bikewatching is an interactive map of Bluebikes activity in Boston and Cambridge. It combines March 2024 bike-share trip records with local bike-network data to show which stations are busiest and how the balance of arrivals and departures changes by time of day.
 
+Built for DSC 209R (Data Visualization) at UC San Diego using D3.js and Mapbox GL JS.
 
 ## Explore the map
 
-1. **Pan and zoom** to explore Bluebikes stations alongside the Boston and Cambridge bike networks.
-2. **Move the time slider** to count departures and arrivals that happened within one hour of the selected time of day, across the March 2024 records. Choose **Any time** to see activity across the full dataset.
-3. **Hover over a station** to see its departure count, arrival count, and total activity for the selected time window.
+- **Pan and zoom** to explore Bluebikes stations and nearby bike infrastructure.
+- **Move the time slider** to include trips that started or ended within 60 minutes of the selected time of day. The filter uses records from across March 2024. Select **Any time** to use the full dataset.
+- **Compare station markers** around 8 a.m. and 5 p.m. to see whether stations shift between having more departures and having more arrivals.
 
-Try comparing a station around **8 a.m.** and **5 p.m.** to see whether it shifts from mostly departures to mostly arrivals.
-
-## How to read the map
+## Read the station markers
 
 | Visual cue | Meaning |
 | --- | --- |
-| Larger circle | More departures and arrivals combined at that station |
+| Larger circle | More arrivals and departures combined at that station |
 | Blue circle | More departures than arrivals |
+| Middle legend color | A roughly balanced mix of departures and arrivals |
 | Orange circle | More arrivals than departures |
-| Color near the middle of the legend | A more even balance of departures and arrivals |
+| Green lines | Bike infrastructure in Boston and Cambridge |
 
-Circle size shows **how much activity** a station has. Color shows **which direction the activity favors**. A large circle near the middle of the legend represents a busy station with roughly balanced arrivals and departures.
+The map counts trip endpoints. Each included trip contributes one departure to its starting station and one arrival to its ending station. The green lines show the bike network. The trip data identifies where rides began and ended.
 
-## Data and implementation
+## Data sources
 
-The app counts trip starts at departure stations and trip ends at arrival stations. When the time filter changes, it updates the station counts, marker sizes, and colors. Mapbox GL JS renders the basemap and bike-network layers, and D3.js renders the station markers and updates them as you explore.
-
-| Data | Source |
+| Dataset | Source |
 | --- | --- |
-| Bluebikes station locations and March 2024 trip records | [DSC 209R Lab 7 data](https://dsc-courses.github.io/dsc209r-2025-fa/labs/lab07/data/) |
+| Bluebikes station locations | [Station locations (JSON)](https://dsc-courses.github.io/dsc209r-2025-fa/labs/lab07/data/bluebikes-stations.json) |
+| Bluebikes trip records, March 2024 | [March 2024 trip records (CSV)](https://dsc-courses.github.io/dsc209r-2025-fa/labs/lab07/data/bluebikes-traffic-2024-03.csv) |
 | Boston bike network | [Boston Open Data](https://bostonopendata-boston.opendata.arcgis.com/datasets/boston::existing-bike-network-2022.geojson) |
-| Cambridge bike facilities | [Cambridge GIS](https://github.com/cambridgegis/cambridgegis_data) |
-| Basemap | [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js/) |
+| Cambridge bike facilities | [Cambridge bike facilities (GeoJSON)](https://raw.githubusercontent.com/cambridgegis/cambridgegis_data/main/Recreation/Bike_Facilities/RECREATION_BikeFacilities.geojson) |
 
-The map summarizes historical station activity for one month. A trip contributes a departure at its origin and an arrival at its destination. The bike-network lines show infrastructure, while the station circles summarize trip endpoints.
+## How it works
+
+Mapbox GL JS displays the basemap and bike-network layers. D3.js groups trip records by starting and ending station ID, then draws the station circles as an SVG layer over the map. Moving the time slider recomputes station counts and updates marker sizes and colors. Panning or zooming repositions the SVG markers so they stay aligned with the basemap.
+
+The site uses HTML, CSS, and JavaScript and is hosted on GitHub Pages. It loads the map libraries and datasets in the browser.
 
 ## Run locally
 
-With Git and Python 3 installed, open Terminal and run:
+With Git and Python 3 installed, run the following in Terminal.
 
 ```bash
 git clone https://github.com/JUANMO-UCSD-DS/bikewatching.git
@@ -47,16 +49,13 @@ cd bikewatching
 python3 -m http.server 8000
 ```
 
-Keep Terminal open. On the same computer, type `http://localhost:8000` into your browser’s address bar.
-
-The app runs as a static site. It needs an internet connection to load the map, browser libraries, and remote datasets. The basemap also depends on the Mapbox access token configured in `map.js`.
+Keep Terminal open. On the same computer, type `http://localhost:8000` into your browser’s address bar. An internet connection is required to load the basemap, libraries, and remote datasets.
 
 ## Repository structure
 
 | File | Purpose |
 | --- | --- |
-| [`index.html`](index.html) | Page layout, time slider, and legend |
-| [`map.js`](map.js) | Map setup, data loading, station counts, and interactions |
+| [`index.html`](index.html) | Page layout, map container, time slider, and legend |
+| [`map.js`](map.js) | Map setup, data loading, station counts, and time filtering |
 | [`map.css`](map.css) | Map and station-marker styles |
-| [`global.css`](global.css) | Page styles |
-| `Existing_Bike_Network_2022 (1).geojson` | Local copy of Boston’s 2022 bike network data |
+| [`global.css`](global.css) | Global page styles |
